@@ -7,6 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+/* Mythic Pixel costumes */
+#mythic-pixel-canvas{position:absolute;left:50%;transform:translateX(-50%) scaleX(var(--pixel-face,1));height:auto;pointer-events:none;image-rendering:pixelated;z-index:0}
+#mythic-pixel-canvas[hidden]{display:none}
+#s-home #pet.pixel-skin-overlay{visibility:hidden}
+#s-home #petBody.pixel-skin-static{animation:none!important}
+.pixel-skin-bonus{display:flex;align-items:center;justify-content:center;gap:.4rem .55rem;flex-wrap:wrap;background:#fff1cf;color:#4f285a;border:1px solid #dbab4a;border-radius:12px;padding:.22rem .5rem;margin:.2rem auto;max-width:100%;font-size:.78rem;line-height:1.25}
+.pixel-skin-bonus img{width:38px;height:38px;object-fit:contain}
+.pixel-skin-bonus b,.pixel-skin-bonus span{display:block}
+.pixel-skin-bonus .link{padding:.15rem .35rem}
+
 :root{
   --bg:#FFF9E8; --surface:#FFFDF5; --ink:#30201F; --ink2:#62443E; --muted:#7E6B62; --faint:#C9B79A; --hair:#EADFC6;
   --accent:#B94E68; --accent2:#E99AA5; --accent-l:#F7DFE0;
@@ -2125,7 +2135,7 @@ function formOf(id){const p=S&&S.pets&&S.pets[id];return p&&p.form==='outfit'&&h
 const sprite=(id,stage)=>pocketSprite(id,stage,(stage!=='egg'&&stageOf(id)!=='egg'&&formOf(id)==='outfit'?(stage==='sleep'?'outfitsleep':'outfit'):stage!=='egg'&&stageOf(id)!=='egg'&&formOf(id)==='recolor'?(stage==='sleep'?'recolorsleep':'recolor'):stage==='sleep'?(stageOf(id)==='young'&&formOf(id)!=='baby'?'grownsleep':'sleeping'):stage==='egg'?'egg':(stage==='young'&&formOf(id)!=='baby')?'grown':'baby'));
 const outfitArt=id=>assetURL(`assets/${id}-${'outfit'}.webp`);
 const recolorArt=id=>assetURL(`assets/${id}-${'recolor'}.webp`);
-const img=(id,stage)=>assetURL(`assets/${id}-${sprite(id,stage)}.webp`);
+const img=(id,stage)=>stage!=='egg'&&stage!=='sleep'&&PixelSkins?.worn(id)?PixelSkins.art(id,true):assetURL(`assets/${id}-${sprite(id,stage)}.webp`);
 const HATCH=50, YOUNG=150;
 
 // learning items: id -> {jp, r:[accepted romaji], en, pic, kind}
@@ -3185,7 +3195,7 @@ function renderHome(){
   stg.style.setProperty('--c1',c[0]);stg.style.setProperty('--c2',c[1]);stg.classList.toggle('rest',resting);applyHomeScene(id);
   const mw=moodWord();$('moodChip').textContent=mw[0];
   $('gachaBadge').classList.toggle('hidden',!(S.g.free>0||S.coins>=gachaCost()));
-  const im=$('pet');setPetImg(im,id);if(resting)im.src=img(id,'sleep');const grownLook=st==='young'&&formOf(id)!=='baby';im.className='pet '+(egg?'egg':grownLook?'young':'baby');fitPet(im,id,egg,grownLook);$('petBody').className='pet-body '+(egg?'anim-egg':resting?'anim-sleep':'anim-idle');Life.sync();try{drawMythFx();setTimeout(mythEntrance,400);$('petName').classList.toggle('mythname',isMyth(id)&&!egg)}catch(e){}if(!egg)preloadVoice(id);$('nameSpk').classList.toggle('hidden',egg);
+  const im=$('pet');setPetImg(im,id);if(resting)im.src=img(id,'sleep');else if(PixelSkins.worn(id))im.src=assetURL(`assets/${id}-${young&&formOf(id)!=='baby'?'grown':'baby'}.webp`);const grownLook=st==='young'&&formOf(id)!=='baby';im.className='pet '+(egg?'egg':grownLook?'young':'baby');fitPet(im,id,egg,grownLook);$('petBody').className='pet-body '+(egg?'anim-egg':resting?'anim-sleep':'anim-idle');Life.sync();try{drawMythFx();setTimeout(mythEntrance,400);$('petName').classList.toggle('mythname',isMyth(id)&&!egg)}catch(e){}if(!egg)preloadVoice(id);$('nameSpk').classList.toggle('hidden',egg);
   $('zzz').classList.toggle('hidden',!resting);$('aura').classList.add('hidden');setTimeout(maybeFormTip,700);
   placeAccs(id,egg);
   {const rdy=egg&&tapEgg(id)&&current==='home';$('hatchRing').classList.toggle('hidden',!rdy);$('hatchTap').classList.toggle('hidden',!rdy);$('tapHint').classList.toggle('ready',!!rdy);
@@ -3264,7 +3274,7 @@ function openCompanion(){
   const rest=el('button',{class:'bigbtn white',style:'margin-top:16px'},S.resting?'Wake up':'Let it rest');rest.disabled=egg;rest.onclick=()=>{closeOverlays();toggleRest()};
   overlay(el('div',{class:'modal compcard'},el('div',{class:'mkicker'},'Your companion'),im,el('h3',{},egg?'Mystery egg':p.name),egg||S.lang==='ja'?null:el('div',{class:'romaji',lang:'ja'},p.kana),
     el('div',{class:'traitrow'},el('span',{class:isMyth(id)&&!egg?'mythtag':''},egg?'Egg':`${isMyth(id)?'✦ Mythic':st==='baby'?'Baby':'Grown'} · Lv ${lv}`),egg?null:el('span',{},p.trait),egg?null:el('span',{lang:'ja'},`${p.word} = ${p.en}`)),
-    bar,el('p',{style:'margin:10px 0 0'},hint),egg?null:el('div',{class:'frrow'},el('span',{},'Friendship'),heartsRow(id),el('small',{},frLevel(id)>=FR_LV.length?'Best friends!':`${FR_LV[frLevel(id)]-frOf(id)} more to level ${frLevel(id)+1}`),el('small',{},'Lesson hints increase at 3, 7, and 10 hearts.')),!isMyth(id)&&(st==='young'||(st!=='egg'&&(hasOutfit(id)||hasRecolor(id))))?lookPicker(id,im):null,el('p',{style:'margin:4px 0 0;font-size:12.5px'},'Only your active companion earns XP. Switch in Collection.'),
+    bar,el('p',{style:'margin:10px 0 0'},hint),egg?null:el('div',{class:'frrow'},el('span',{},'Friendship'),heartsRow(id),el('small',{},frLevel(id)>=FR_LV.length?'Best friends!':`${FR_LV[frLevel(id)]-frOf(id)} more to level ${frLevel(id)+1}`),el('small',{},'Lesson hints increase at 3, 7, and 10 hearts.')),(isMyth(id)&&!egg||!isMyth(id)&&(st==='young'||(st!=='egg'&&(hasOutfit(id)||hasRecolor(id)))))?lookPicker(id,im):null,el('p',{style:'margin:4px 0 0;font-size:12.5px'},'Only your active companion earns XP. Switch in Collection.'),
     isMyth(id)?el('button',{class:'bigbtn mythbtn',style:'margin-top:16px',onclick:()=>{closeOverlays();openLore(id)}},'Legend & power'):(!egg&&CM[id]?el('button',{class:'bigbtn notesbtn',style:'margin-top:16px',onclick:()=>{closeOverlays();openNotes(id)}},'Mojimo notes'):null),
     egg?null:abilBox(id),
     evoNow?el('button',{class:'bigbtn evobig',style:'margin-top:16px',onclick:()=>{closeOverlays();askEvolve(id)}},'✦ Evolve now'):null,
@@ -3540,6 +3550,7 @@ function openGacha(){
     if(prize.kind==='egg')setTimeout(()=>checkFamilies(),1200);
     const nm=prize.kind==='egg'?`${PET[prize.id].name}'s egg`:prize.name;
     result.replaceChildren(el('div',{class:'grar',style:`color:${R.col}`},R.name),art,el('div',{class:'gname'},nm),el('div',{class:'gdesc'},prize.desc),btns);
+    if(prize.pixelSkin)result.insertBefore(PixelSkins.reveal(prize.pixelSkin,wrap),btns);
     result.classList.remove('hidden');result.style.setProperty('--rc',R.col);wrap.classList.add('revealed');{const pt=wrap.querySelector('.pagetip');if(pt)pt.remove()}
     if(prize.rar==='sr'||prize.rar==='lr'||prize.rar==='my')for(let i=0;i<(prize.rar==='my'?40:18);i++){const c=el('span',{class:'confetti'},'●');c.style.left=Math.random()*100+'%';c.style.color=['#F7A08C','#F6CB6E','#9DB8F2','#9ED6B4'][i%4];c.style.fontSize=(6+Math.random()*8)+'px';c.style.animationDuration=(1.6+Math.random()*1.4)+'s';wrap.append(c);setTimeout(()=>c.remove(),3400)}
   };
@@ -3554,7 +3565,7 @@ function openGacha(){
     pocketCapsuleNotice(wrap,price);
     result.classList.add('hidden');wrap.classList.remove('revealed','mythwin');
     goBtn.classList.add('press');setTimeout(()=>goBtn.classList.remove('press'),180);
-    prize=rollGacha();pgCapsuleBonus(prize);save();drawBtn();spin.disabled=true;
+    prize=PixelSkins.award(rollGacha());pgCapsuleBonus(prize);save();drawBtn();spin.disabled=true;
     // pick the target
     let ti=-1;
     if(prize.kind==='egg')ti=items.findIndex(it=>it.t==='plush'&&it.id===prize.id);
@@ -3641,7 +3652,7 @@ const Life=(()=>{
   const blocked=()=>Hide.on||current!=='home'||document.hidden||$('overlayHost').children.length>0||!S.active||stageOf(S.active)==='egg'||S.resting||!!document.querySelector('.tour')||introBusy;
   const range=()=>{const st=$('stage').clientWidth,pw=$('pet').offsetWidth||120;return Math.max(0,Math.min(st*.32,st/2-pw/2-22))};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  function setFace(f){face=f;$('pet').style.setProperty('--face',pocketFacingScale(S.active,stageOf(S.active),f))} /* art faces left, so flip to face right */
+  function setFace(f){face=f;$('petBody').style.setProperty('--pixel-face',-f);$('pet').style.setProperty('--face',pocketFacingScale(S.active,stageOf(S.active),f))} /* art faces left, so flip to face right */
   function place(x,ms){const z=zone();z.style.setProperty('--wt',ms+'ms');z.style.setProperty('--px',x.toFixed(1)+'px');z.classList.toggle('onright',x>20);px=x}
   function walkTo(x,speed=55){const g=gen;return new Promise(res=>{const r=range();x=Math.max(-r,Math.min(r,x));const d=Math.abs(x-px);if(d<6){res();return}setFace(x>px?1:-1);const ms=d/speed*1000;place(x,ms);const b=body();b.classList.add('walking');setTimeout(()=>{if(g===gen)b.classList.remove('walking');res()},ms)})}
   function act(cls,ms){const b=body(),g=gen;b.classList.remove(...ACTS);void b.offsetWidth;b.classList.add(cls);return new Promise(r=>setTimeout(()=>{if(g===gen)b.classList.remove(cls);r()},ms))}
@@ -5361,6 +5372,7 @@ function pocketLookPicker(id,im){
    const btn=el('button',{class:locked?'locked':'','aria-pressed':String(on),disabled:locked,onclick:()=>{pet(id).artStyle=style;save();if(im)setPetImg(im,id);renderHome();refresh()}},art,el('b',{},label));
    if(locked)btn.append(el('small',{},'Find this style in Capsule Club'));grid.append(btn)
   }
+  PixelSkins.options(id,grid,im,refresh);
   wrap.append(grid)
  };refresh();return wrap
 }
@@ -5707,7 +5719,7 @@ function pocketShowOdds(button){
  }[S.lang];
  button.replaceWith(el('div',{class:'oddsbox'},el('p',{},rates),el('p',{},details),
   el('p',{},capsuleEggGuarantee(pityMax())+' · '+T('Mythic')+': '+MYTH_PITY),
-  el('p',{},'Where the claw drops does not change the odds.'),el('p',{},'No real money. Coins come from learning.')));
+  el('p',{},'Skin bonus: 0.1% per pull (1 in 1,000) for one uncollected Mythic Pixel skin. No duplicates. Ends when you collect all ten. This does not replace your regular prize.'),el('p',{},'Where the claw drops does not change the odds.'),el('p',{},'No real money. Coins come from learning.')));
 }
 /* The engine reuses this sprite both in the prize pile and in the moving claw. */
 temariSVG=function(radius,color,band,gold){
@@ -7363,6 +7375,174 @@ CHANGELOG.forEach(c=>{if(/^v\d/.test(c.v))c.v='alpha '+c.v});
 CHANGELOG.unshift({v:'beta v1.0.jp',d:'Nov 25, 2026',t:'Beta 1.0',i:['First beta of Mojimo','Every spoken line now uses natural Japanese voices. Device text-to-speech is gone.','Faster loading: pictures and voices load as you need them','Treat icons in Capsule Club now match the café food art']});
 Object.assign(TR,{'First beta of Mojimo':['Mojimo はじめての ベータばん','Beta pertama Mojimo'],'Every spoken line now uses natural Japanese voices. Device text-to-speech is gone.':['すべての こえが しぜんな 日本語の こえに なりました','Semua suara kini memakai suara Jepang alami. Text-to-speech perangkat sudah dihapus.'],'Faster loading: pictures and voices load as you need them':['よみこみが はやく なりました','Pemuatan lebih cepat: gambar dan suara dimuat saat dibutuhkan'],'Treat icons in Capsule Club now match the café food art':['カプセルの おやつの絵が カフェと おなじに なりました','Ikon camilan di Capsule Club kini sama dengan gambar makanan kafe']});
 sayFallback=function(){};
+
+const PIXEL_ASSET_PATH="../mythic-pixel/";
+/* MOJIMO Mythic Pixel Pack: sprite playback and separable VFX. */
+(() => {
+'use strict';
+const R = [
+ ['slot51','Kitsune','きつね','Lantern Foxfire','Blue and pink foxfire curls around the tails.','#52defb','#f274c8','#181731'],
+ ['slot52','Tengu','てんぐ','Feather Gale','A sweep of crimson feathers slices through curling wind.','#ff655e','#ffe2b6','#321c28'],
+ ['slot53','Kappa','かっぱ','Lotus Ripple','Emerald droplets leap from a spreading pond ripple.','#6df5e1','#e7f28c','#092f31'],
+ ['slot54','Oni','おに','Ember Stamp','A drum-like stomp sends a gold shockwave and hot coals out.','#ff7036','#ffdc83','#341912'],
+ ['slot55','Ryū','りゅう','Thunder Coil','A spiral of cloud pixels closes into gold lightning.','#aa93ff','#ffe390','#202046'],
+ ['slot56','Jorōgumo','じょろうぐも','Golden Loom','Fine gold threads unfold into a glinting spiderweb.','#ffcf78','#f17ccd','#321930'],
+ ['slot57','Yuki-onna','ゆきおんな','Frost Veil','A blue-white gust crystallizes into six-point snowflakes.','#89d9ff','#f7fcff','#143253'],
+ ['slot58','Nekomata','ねこまた','Twin Spirit Flames','Two violet ghost flames chase opposite sides of the circle.','#b68aff','#ffc2fc','#2e1944'],
+ ['slot59','Tsuchinoko','つちのこ','Bamboo Burrow','A low roll kicks up gold leaf pixels and little trails of earth.','#c5ea74','#e1a95e','#25301c'],
+ ['slot60','Nurikabe','ぬりかべ','Shrine Ward','A stone seal rises and pulses with green lantern light.','#9de572','#ffd683','#283024']
+].map(([id,name,kana,power,description,main,accent,background])=>({id,name,kana,power,description,main,accent,background}));
+const byId=Object.fromEntries(R.map((m,i)=>[m.id,{...m,index:i}]));
+const CELL=160, W=320, H=224, RAD=Math.PI/180;
+const rect=(c,x,y,w,h,s)=>{c.fillStyle=s;c.fillRect(Math.round(x),Math.round(y),w,h)};
+function line(c,x,y,u,v,col,n=2){x=Math.round(x);y=Math.round(y);u=Math.round(u);v=Math.round(v);let dx=Math.abs(u-x),dy=-Math.abs(v-y),sx=x<u?1:-1,sy=y<v?1:-1,e=dx+dy;for(let i=0;i<340;i++){rect(c,x,y,n,n,col);if(x===u&&y===v)break;let a=2*e;if(a>=dy){e+=dy;x+=sx}if(a<=dx){e+=dx;y+=sy}}}
+function pixEllipse(c,x,y,rx,ry,col,phase=0){for(let i=0;i<42;i++){const a=i*Math.PI*2/42+phase;rect(c,x+Math.cos(a)*rx,y+Math.sin(a)*ry,3,2,col)}}
+function cross(c,x,y,n,col){rect(c,x-n,y,n*2+1,1,col);rect(c,x,y-n,1,n*2+1,col)}
+function snow(c,x,y,n,col){for(let a=0;a<360;a+=60){let r=a*RAD,u=x+Math.cos(r)*n,v=y+Math.sin(r)*n;line(c,x,y,u,v,col,1);for(const d of [-38,38])line(c,u,v,u-Math.cos(r+d*RAD)*3,v-Math.sin(r+d*RAD)*3,col,1)}}
+function flame(c,x,y,n,m,a){rect(c,x-3*n,y+2*n,7*n,4*n,m);rect(c,x-4*n,y,7*n,4*n,m);rect(c,x-2*n,y-4*n,4*n,6*n,m);rect(c,x-n,y-7*n,2*n,4*n,m);rect(c,x-n,y+2*n,3*n,3*n,a)}
+function leaf(c,x,y,n,col){rect(c,x,y,4*n,n,col);rect(c,x+n,y-n,2*n,3*n,col);rect(c,x+4*n,y-n,n,n,col)}
+function effect(c,m,t,strong,front){
+ const i=m.index,a=m.main,b=m.accent,phase=t*2.7;
+ c.save(); c.globalAlpha=strong?Math.min(1,(1-t)*3+.06):.55;
+ const fan=strong?t:((t*.23)%1);
+ if(!front){
+   if(i===2||i===3||i===8||i===9){pixEllipse(c,160,182,39+fan*85,7+fan*22,a,phase);if(strong)pixEllipse(c,160,182,26+fan*72,4+fan*17,b,phase)}
+   if(i===5){for(let r=0;r<4;r++){let q=24+r*17+fan*13;for(let j=0;j<8;j++){let d=j*Math.PI/4;line(c,160+Math.cos(d)*q,111+Math.sin(d)*q*.79,160+Math.cos(d+Math.PI/4)*q,111+Math.sin(d+Math.PI/4)*q*.79,a,1)}}for(let j=0;j<8;j++){let d=j*Math.PI/4;line(c,160,111,160+Math.cos(d)*90,111+Math.sin(d)*71,b,1)}}
+   if(i===9&&strong){for(let j=-3;j<=3;j++){let y=174-Math.sin(t*Math.PI)*46+Math.abs(j)*5;rect(c,155+j*25,y,10,28,a);rect(c,157+j*25,y+4,6,16,b)}}
+   if(i===4&&strong){let x=223,y=24;line(c,x,y,x-18,y+34,b,3);line(c,x-18,y+34,x+3,y+32,a,3);line(c,x+3,y+32,x-25,y+71,b,3)}
+ }
+ if(front)for(let j=0;j<(strong?13:6);j++){
+   const q=((j*0.173+fan)%1), sg=j%2?1:-1, p=(j*2.39996)+(phase*.7), x=160+Math.cos(p)*(56+q*75), y=104+Math.sin(p)*(35+q*55);
+   if(i===0){flame(c,160+sg*(66+q*45),165-q*126+(j%3)*6,j%3===0?2:1,a,b)}
+   if(i===1){let px=34+(q*255),py=55+(j*17%108);line(c,px-17,py+7,px+4,py,a,2);leaf(c,px,py-3,1,b)}
+   if(i===2){let px=160+sg*(20+q*100),py=173-q*98+(q*q)*63-(j%4)*8;rect(c,px,py,3,6,a);rect(c,px+1,py+2,3,3,b)}
+   if(i===3){let px=160+sg*q*125,py=179-q*115+(q*q)*62-(j%4)*6;cross(c,px,py,j%3+2,a);rect(c,px,py,2,2,b)}
+   if(i===4){for(let k=0;k<3;k++)rect(c,x+k*5,y-k*2,8,3,k===1?b:a);if(j%4===0)cross(c,x,y-8,3,b)}
+   if(i===5){cross(c,x,y,3,a);if(j%3===0)rect(c,x,y,2,2,b)}
+   if(i===6){snow(c,25+(j*41%275)+Math.sin(t*4+j)*14,22+(q*172),3+j%4,j%2?a:b)}
+   if(i===7&&j<(strong?8:2)){const u=phase+j*Math.PI;flame(c,160+Math.cos(u)*87,113+Math.sin(u)*48,2,a,b);cross(c,160+Math.cos(u-.34)*93,113+Math.sin(u-.34)*50,2,b)}
+   if(i===8){leaf(c,160+sg*(32+q*105),173-Math.sin(q*Math.PI)*47+(j%4)*4,j%3===0?2:1,j%2?a:b)}
+   if(i===9){let px=160+sg*(37+j*12%103),py=180-q*87;rect(c,px,py,4,4,a);if(j%3===0)cross(c,px,py-4,3,b)}
+ }
+ c.restore();
+}
+const motionSteps=[2,3,4,5,1,0];
+function drawFrame(c,im,m,t,age,opts={}){
+ const action=age>=0&&age<.91, reduce=Boolean(opts.reduce), fx=opts.effects!==false;
+ c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);
+ if(fx&&!reduce)effect(c,m,action?age/.91:t,action,false);
+ const n=reduce?0:action?motionSteps[Math.min(5,Math.floor(age*6/.91))]:(Math.floor(t*1.7)%4===1?1:0);
+ if(im?.complete&&im.naturalWidth===CELL*6)c.drawImage(im,n*CELL,0,CELL,CELL,80,24,CELL,CELL);
+ if(fx&&!reduce)effect(c,m,action?age/.91:t,action,true);
+}
+window.MojimoMythicPixel={roster:R,byId,cell:CELL,width:W,height:H,drawFrame};
+})();
+
+/* Mythic Pixel skins: Capsule bonus, ownership, and home playback. */
+var PixelSkins=(()=>{
+  const P=window.MojimoMythicPixel;
+  const ids=P.roster.map(x=>x.id);
+  const rate=.001;
+  const owned=()=>Array.isArray(S.mythicPixelSkins)?S.mythicPixelSkins:[];
+  const valid=id=>Object.hasOwn(P.byId,id);
+  const unlocked=id=>valid(id)&&owned().includes(id);
+  const available=id=>unlocked(id)&&S.owned.includes(id)&&['baby','young'].includes(stageOf(id));
+  const worn=id=>available(id)&&S.pets[id]?.artStyle==='mythic-pixel';
+  const name=id=>S.lang==='ja'?PET[id].kana:PET[id].name;
+  const dir=new URL(PIXEL_ASSET_PATH,document.baseURI);
+  const art=(id,preview=false)=>new URL(id+(preview?'-still':'')+'.webp',dir).href;
+  Object.assign(TR,{
+    'Mythic Pixel':['ミシック・ピクセル','Piksel Mitos'],
+    'Super-rare skin bonus':['超激レアスキンのボーナス','Bonus skin sangat langka'],
+    'Equip Pixel skin':['ピクセルスキンを着る','Pakai skin Piksel'],
+    'Equip once you have this companion.':['このモジモを仲間にすると着られます。','Pakai setelah memiliki teman ini.'],
+    'Capsule Club · Super rare':['カプセルクラブ・超激レア','Klub Kapsul · Sangat langka'],
+    'Skin bonus: 0.1% per pull (1 in 1,000) for one uncollected Mythic Pixel skin. No duplicates. Ends when you collect all ten. This does not replace your regular prize.':['スキンボーナス：1回につき0.1%（1,000回に1回の確率）で未入手のミシック・ピクセルスキン1種。重複なし。全10種を集めると終了。通常の景品ももらえます。','Bonus skin: peluang 0,1% per putaran (1 dari 1.000) untuk satu skin Piksel Mitos yang belum dimiliki. Tanpa duplikat. Berakhir setelah kesepuluhnya terkumpul. Hadiah reguler tetap diberikan.']
+  });
+  function award(prize,random=Math.random){
+    const left=ids.filter(id=>!unlocked(id));
+    if(left.length&&random()<rate){
+      const id=left[Math.floor(random()*left.length)];
+      S.mythicPixelSkins=[...owned(),id];
+      prize.pixelSkin=id;
+    }
+    return prize;
+  }
+  function options(id,grid,im,refresh){
+    if(!valid(id))return;
+    const locked=!available(id);
+    const thumb=el('img',{src:art(id,true),alt:'',loading:'lazy',style:'image-rendering:pixelated'});
+    const b=el('button',{class:locked?'locked':'',disabled:locked,'aria-pressed':String(worn(id)),onclick:()=>{
+      if(!available(id))return;
+      pet(id).artStyle='mythic-pixel';save();if(im)setPetImg(im,id);renderHome();refresh();
+    }},thumb,el('b',{},'Mythic Pixel'));
+    if(locked)b.append(el('small',{},unlocked(id)?'Equip once you have this companion.':'Capsule Club · Super rare'));
+    grid.append(b);
+  }
+  function reveal(id,wrap){
+    const tile=el('div',{class:'pixel-skin-bonus',role:'status'},
+      el('img',{src:art(id,true),alt:'',style:'image-rendering:pixelated'}),
+      el('div',{},el('b',{},'Super-rare skin bonus'),el('span',{},name(id)+' · '+T('Mythic Pixel'))));
+    if(available(id))tile.append(el('button',{class:'link',onclick:()=>{
+      if(!available(id))return;
+      pet(id).artStyle='mythic-pixel';S.active=id;S.resting=false;save();wrap.remove();go('home');
+    }},'Equip Pixel skin'));
+    else tile.append(el('small',{},'Equip once you have this companion.'));
+    return tile;
+  }
+  const sprite=$('pet'),body=$('petBody'),media=matchMedia('(prefers-reduced-motion: reduce)');
+  const canvas=document.createElement('canvas');
+  canvas.width=P.width;canvas.height=P.height;canvas.id='mythic-pixel-canvas';
+  canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
+  body.append(canvas);
+  const ctx=canvas.getContext('2d'),assets=new Map();
+  let active=null,raf=0,start=0,action=null;
+  const eligible=()=>ctx&&current==='home'&&!document.hidden&&!S.resting&&worn(S.active);
+  const ready=()=>{const im=assets.get(active);return im?.complete&&im.naturalWidth===P.cell*6&&im.naturalHeight===P.cell};
+  const stop=()=>{if(raf){cancelAnimationFrame(raf);raf=0}};
+  function hide(){
+    stop();canvas.hidden=true;sprite.classList.remove('pixel-skin-overlay');body.classList.remove('pixel-skin-static');
+  }
+  function paint(now){
+    P.drawFrame(ctx,assets.get(active),P.byId[active],(now-start)/1000,action===null?99:(now-action)/1000,{reduce:media.matches});
+  }
+  function frame(now){
+    raf=0;
+    if(!eligible()||active!==S.active||!ready()){sync();return}
+    paint(now);
+    if(!media.matches)raf=requestAnimationFrame(frame);
+  }
+  function sync(){
+    const next=eligible()?S.active:null;
+    if(active!==next){active=next;start=performance.now();action=null}
+    if(!active){hide();return}
+    if(!assets.has(active)){
+      const id=active,im=new Image();assets.set(id,im);
+      im.onload=im.onerror=()=>{if(active===id)sync()};
+      im.src=art(id);
+    }
+    if(!ready()||!sprite.offsetWidth){hide();return}
+    const w=sprite.offsetWidth;
+    canvas.style.width=(w*1.8)+'px';canvas.style.bottom=(-w*.19)+'px';
+    const legacy=$('mythfx');if(legacy)legacy.remove();
+    sprite.classList.add('pixel-skin-overlay');canvas.hidden=false;
+    body.classList.toggle('pixel-skin-static',media.matches);
+    if(media.matches){stop();paint(performance.now())}
+    else if(!raf){paint(performance.now());raf=requestAnimationFrame(frame)}
+  }
+  const play=()=>{if(!media.matches&&eligible()&&active===S.active&&ready())action=performance.now()};
+  const home=renderHome, animate=anim, fx=drawMythFx, enter=mythEntrance;
+  renderHome=function(...args){const result=home.apply(this,args);sync();return result};
+  RENDER.home=renderHome;
+  anim=function(node,cls,...args){const result=animate.call(this,node,cls,...args);if(node===body&&/^anim-(hop|spin|squish|shakeoff)$/.test(cls))play();return result};
+  drawMythFx=function(...args){if(eligible()&&active===S.active&&ready()){$('mythfx')?.remove();return}return fx.apply(this,args)};
+  mythEntrance=function(...args){if(eligible()&&active===S.active&&ready())return;return enter.apply(this,args)};
+  $('petWrap').addEventListener('click',e=>{if(!e.target.closest('button'))play()});
+  document.addEventListener('visibilitychange',sync);
+  if(media.addEventListener)media.addEventListener('change',sync);else if(media.addListener)media.addListener(sync);
+  addEventListener('resize',sync,{passive:true});
+  return {award,options,reveal,worn,art};
+})();
 
 /* ================= BOOT ================= */
 snoreLoop();hatchWobble();
