@@ -7,6 +7,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+/* Personality walks only apply to player-directed movement on Home. */
+#s-home #stage:focus-visible{outline:2px solid #ae8df2;outline-offset:-3px}
+#s-home #petBody.walking[data-home-gait="shy"]{animation:moji-tipstep .42s ease-in-out infinite}
+#s-home #petBody.walking[data-home-gait="bubbly"]{animation:moji-skip .29s ease-in-out infinite}
+#s-home #petBody.walking[data-home-gait="brave"]{animation:moji-stride .36s ease-in-out infinite}
+#s-home #petBody.walking[data-home-gait="cozy"]{animation:moji-softstep .56s ease-in-out infinite}
+#s-home #petBody.walking[data-home-gait="curious"]{animation:moji-peekstep .39s ease-in-out infinite}
+#s-home #petBody.walking[data-home-swim="yes"]{animation-name:moji-glidestep}
+#s-home #petBody[data-home-pose="ready"]{animation:moji-ready .26s ease-out both}
+#s-home #petBody[data-home-gait="bubbly"][data-home-pose="arrive"]{animation:moji-settle .16s ease-out}
+#s-home #petBody[data-home-gait="curious"][data-home-pose="arrive"]{animation:moji-scan .25s ease-out}
+@keyframes moji-tipstep{0%,100%{transform:translateY(0) rotate(calc(var(--home-tilt,1deg) * -1)) scale(1.015,.99)}50%{transform:translateY(-3px) rotate(var(--home-tilt,1deg)) scale(.99,1.02)}}
+@keyframes moji-skip{0%,100%{transform:scale(1.04,.97) rotate(-2deg)}45%{transform:translateY(-9px) scale(.97,1.04) rotate(3deg)}}
+@keyframes moji-stride{0%,100%{transform:translateY(0) scale(1.02,.98) rotate(-2deg)}50%{transform:translateY(-5px) scale(.98,1.04) rotate(2deg)}}
+@keyframes moji-softstep{0%,100%{transform:rotate(-1deg) scale(1.01,.997)}50%{transform:translateY(-2px) rotate(1deg) scale(.99,1.012)}}
+@keyframes moji-peekstep{0%,100%{transform:rotate(calc(var(--home-tilt,1deg) * -2))}50%{transform:translateY(-5px) rotate(var(--home-lean,4deg))}}
+@keyframes moji-glidestep{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+@keyframes moji-ready{0%,100%{transform:none}55%{transform:scale(1.032,.965) rotate(calc(var(--home-tilt,1deg) * -2))}}
+@keyframes moji-settle{0%,100%{transform:none}48%{transform:translateY(-4px) scale(.98,1.03)}}
+@keyframes moji-scan{0%,100%{transform:none}47%{transform:translateY(-3px) rotate(calc(var(--home-tilt,1deg) * -4))}}
+@media(prefers-reduced-motion:reduce){
+ #s-home #petBody[data-home-gait],#s-home #petBody[data-home-pose]{animation:none!important}
+}
+
 /* Mythic Pixel costumes */
 #mythic-pixel-canvas{position:absolute;left:50%;transform:translateX(-50%) scaleX(var(--pixel-face,1));height:auto;pointer-events:none;image-rendering:pixelated;z-index:0}
 #mythic-pixel-canvas[hidden]{display:none}
@@ -3032,6 +3056,7 @@ function maybeHatchTip(){if((S.hints||{}).fed||stageOf(S.active)==='egg')return;
 let current='home';
 const RENDER={home:renderHome,journey:renderJourney,review:renderReview,collection:renderCollection};
 function go(name){
+  if(name!=='home')Life.stopCall();
   if(name!=='home')phoneClose();
   current=name;$('app').scrollTop=0;
   ['home','journey','review','collection','lesson','results'].forEach(s=>$('s-'+s).classList.toggle('hidden',s!==name));
@@ -3661,14 +3686,14 @@ const Life=(()=>{
   function weather(){const sc=sceneOf(S.decor.wall||'bd-auto');return sc.fx==='rain'||sc.fx==='snow'}
   function mood(){const b=body();if(!b)return;b.classList.remove('mood-happy','mood-low','mood-sleepy');if(stageOf(S.active||'')==='egg'||S.resting)return;b.classList.add(night()?'mood-sleepy':S.mood>=70?'mood-happy':S.mood<35?'mood-low':'mood-ok')}
   const HABITS=[
-    {w:()=>4,run:async()=>{await walkTo(R(-range(),range()));if(Math.random()<.4){await wait(400);setFace(-face);await wait(700);setFace(-face)}}},
-    {w:()=>2,run:async()=>{setFace(-face);await wait(900);setFace(-face);await wait(500)}},
+    {w:()=>4,run:async()=>{const serial=gen;await walkTo(R(-range(),range()));if(serial===gen&&Math.random()<.4){await wait(400);if(serial!==gen)return;setFace(-face);await wait(700);if(serial===gen)setFace(-face)}}},
+    {w:()=>2,run:async()=>{const serial=gen;setFace(-face);await wait(900);if(serial!==gen)return;setFace(-face);await wait(500)}},
     {w:()=>2,run:async()=>{await act('life-stretch',1500);if(Math.random()<.4)emote($('petWrap'),rnd(['happy','tired']),1400)}},
     {w:()=>1.5,run:async()=>{await act('life-sit',2800)}},
     {w:()=>1.5,run:async()=>{if(Math.random()<.4)emote($('petWrap'),rnd(['question','thinking','hmm']),1500);await act('life-sniff',1700)}},
     {w:()=>S.mood>=60?2.5:1,run:async()=>{await act('life-wiggle',1000);if(Math.random()<.5)emote($('petWrap'),'dance',1400)}},
     {w:()=>(night()?4:0)+(Date.now()-lastTouch>90000?3:.4),run:async()=>{emote($('petWrap'),rnd(['sleepy','sleepy','snore']),2600);await act('life-doze',3400)}},
-    {w:()=>(document.querySelector('#s-home .sc-deco g')?2.5:.5),run:async()=>{await act('life-lookup',1400);emote($('petWrap'),rnd(['excl','whoa','happy']),1300);if(Math.random()<.6){await walkTo(px+(Math.random()<.5?-1:1)*R(40,90),90);await hop()}}},
+    {w:()=>(document.querySelector('#s-home .sc-deco g')?2.5:.5),run:async()=>{const serial=gen;await act('life-lookup',1400);if(serial!==gen)return;emote($('petWrap'),rnd(['excl','whoa','happy']),1300);if(Math.random()<.6){await walkTo(px+(Math.random()<.5?-1:1)*R(40,90),90);if(serial===gen)await hop()}}},
     {w:()=>weather()?3:0,run:async()=>{emote($('petWrap'),rnd(['unhappy','scared']),1300);await act('life-shiver',1300)}},
     {w:()=>S.mood<35?3:0,run:async()=>{emote($('petWrap'),rnd(['unhappy','pout','sigh','sob']),1500);await act('life-sit',2400)}},
     {w:()=>MYKEY[S.active]==='tsuchinoko'?1.6:0,run:async()=>{tsuchiHide()}},
@@ -3681,7 +3706,7 @@ const Life=(()=>{
     if(g===gen)busy=false;mood();
   }
   function loop(){clearTimeout(t);t=setTimeout(async()=>{await behave();loop()},R(6000,12000))}
-  function reset(){gen++;busy=false;const z=zone();if(!z)return;place(0,0);setFace(-1);body().classList.remove(...ACTS)}
+  function reset(){stopCall();gen++;busy=false;const z=zone();if(!z)return;place(0,0);setFace(-1);body().classList.remove(...ACTS)}
   let lastWall=null;
   function sync(){const id=S.active,egg=!id||stageOf(id)==='egg';if(id!==lastId||egg||S.resting){reset();lastId=id}setFace(face);mood();
     const w=S.decor.wall||'bd-auto';if(lastWall!==null&&w!==lastWall&&CM[id]&&CM[id].fb===w&&!egg&&!S.resting){const tryHum=(n)=>setTimeout(()=>{if($('overlayHost').children.length&&n<6)return tryHum(n+1);favHum()},1500);tryHum(0)}lastWall=w}
@@ -3694,16 +3719,103 @@ const Life=(()=>{
     if(Date.now()-lastPet>3500){lastPet=Date.now();addFriend(id,1,'pet');S.mood=Math.min(100,S.mood+5);save();if(voiceNow)voiceNow.stop();talk(rnd(persona().tap),id)}
   }
   function bindTouch(){
-    const st=$('stage');
+    const st=$('stage');bindHomeCalls(st);
     st.addEventListener('pointerdown',e=>{if(blocked()||busy&&!rub)return;if(!inPet(e.clientX,e.clientY))return;rub={x:e.clientX,dir:0,last:e.clientX,rev:0,t:Date.now(),fired:0}},{passive:true});
     st.addEventListener('pointermove',e=>{if(!rub)return;const dx=e.clientX-rub.last;if(Math.abs(dx)<10)return;const d=dx>0?1:-1;if(rub.dir&&d!==rub.dir)rub.rev++;rub.dir=d;rub.last=e.clientX;
       if(rub.rev>=3&&Date.now()-rub.fired>1200){rub.fired=Date.now();rub.rev=0;suppress=Date.now();petted()}},{passive:true});
     const end=()=>{if(rub&&rub.fired)suppress=Date.now();rub=null};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('pointerleave',end);
   }
+  /* Regular roster: direct gestures use the approved personality assignments. */
+  const homeCallGroups={
+    shy:[2,7,13,23,24,28,30,40,41,48],
+    bubbly:[1,6,15,20,32,37,39,42,45,47],
+    brave:[8,9,10,21,33,36,38,44,49,50],
+    cozy:[3,14,16,17,18,19,25,26,27,34],
+    curious:[4,5,11,12,22,29,31,35,43,46]
+  };
+  const homeCallType=Object.fromEntries(Object.entries(homeCallGroups).flatMap(([profile,ids])=>ids.map(n=>['slot'+String(n).padStart(2,'0'),profile])));
+  const homeCallProfile={
+    shy:{pace:98,pause:170,arrival:0},
+    bubbly:{pace:175,pause:0,arrival:165},
+    brave:{pace:132,pause:220,arrival:0},
+    cozy:{pace:76,pause:0,arrival:0},
+    curious:{pace:131,pause:85,arrival:255}
+  };
+  const swimmers=new Set(['slot02','slot12','slot26','slot37','slot38','slot42','slot46','slot47']);
+  const reduceCall=matchMedia('(prefers-reduced-motion: reduce)');
+  let call=null;
+  function captureCallPosition(){
+    const sr=$('stage').getBoundingClientRect(),zr=zone().getBoundingClientRect();
+    if(sr.width&&zr.width){place(zr.left+zr.width*.5-(sr.left+sr.width*.5),0);void zone().offsetWidth;}
+  }
+  function stopCall(){
+    if(!call)return;
+    if(call.gen===gen){captureCallPosition();gen++;busy=false;body().classList.remove('walking')}
+    const b=body();b.removeAttribute('data-home-gait');b.removeAttribute('data-home-swim');b.removeAttribute('data-home-pose');
+    call=null;
+  }
+  function faceCall(dir){
+    setFace(dir);
+    body().style.setProperty('--home-tilt',dir+'deg');
+    body().style.setProperty('--home-lean',(dir*5)+'deg');
+  }
+  function callTo(x){
+    const id=S.active,type=homeCallType[id];
+    if(!type||blocked())return false;
+    if(call)stopCall();else captureCallPosition();
+    const b=body(),bounds=range(),dir=x>=px?1:-1,delta=Math.abs(x-px);
+    const end=Math.max(-bounds,Math.min(bounds,x-dir*Math.min(15,delta*.19)));
+    const distance=Math.abs(end-px);
+    const p=homeCallProfile[type];
+    lastTouch=Date.now();const mine={gen:++gen,id};call=mine;busy=true;
+    b.classList.remove(...ACTS,'anim-hop','anim-spin','anim-squish','anim-shakeoff');
+    faceCall(dir);
+    const alive=()=>call===mine&&mine.gen===gen&&S.active===mine.id&&!blocked();
+    const finish=()=>{if(call===mine)stopCall()};
+    if(reduceCall.matches){place(end,0);finish();mood();return true}
+    b.dataset.homeGait=type;
+    if(swimmers.has(id))b.dataset.homeSwim='yes';
+    (async()=>{
+      try{
+        if(distance<7)return;
+        if(p.pause){b.dataset.homePose='ready';await wait(p.pause);if(!alive())return;delete b.dataset.homePose}
+        if(type==='brave'&&distance>=41){
+          const first=px+(end-px)*.27;
+          await walkTo(first,78);if(!alive())return;
+          b.dataset.homePose='ready';await wait(85);if(!alive())return;delete b.dataset.homePose;
+        }
+        await walkTo(end,p.pace);if(!alive())return;
+        if(p.arrival){b.dataset.homePose='arrive';await wait(p.arrival);}
+      }finally{finish();if(!blocked())mood()}
+    })();
+    return true;
+  }
+  function bindHomeCalls(st){
+    st.tabIndex=0;
+    st.setAttribute('aria-label',({'ja':'モジモのおへや','id':'Kamar Mojimo'})[S.lang]||'Mojimo play area');
+    st.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight');
+    st.addEventListener('keydown',e=>{
+      if(e.target!==st||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      if(callTo(e.key==='ArrowLeft'?-range():range()))e.preventDefault();
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCall()});
+    new MutationObserver(()=>{if(blocked())stopCall()}).observe($('overlayHost'),{childList:true});
+    const onChange=()=>{if(reduceCall.matches)stopCall()};
+    if(reduceCall.addEventListener)reduceCall.addEventListener('change',onChange);else if(reduceCall.addListener)reduceCall.addListener(onChange);
+  }
+
   function handleTap(e){
     /* returns true when handled here (petting tail or call-over) */
     if(Date.now()-suppress<400)return true;
     lastTouch=Date.now();
+    if(homeCallType[S.active]){
+      const control=e.target.closest('button,a,input,select,textarea,[role="button"]');
+      if(control&&control!==$('stage'))return true;
+      if(e.target.closest('#petBody,#petWrap')||inPet(e.clientX,e.clientY,8)){stopCall();return false}
+      if(blocked())return true;
+      const sr=$('stage').getBoundingClientRect();
+      return callTo(e.clientX-(sr.left+sr.width*.5));
+    }
     if(blocked()||stageOf(S.active)==='egg'||S.resting)return false;
     if(inPet(e.clientX,e.clientY,22))return false;
     const sr=$('stage').getBoundingClientRect();if(e.clientY<sr.top+sr.height*.35)return false;
@@ -3715,6 +3827,7 @@ const Life=(()=>{
   }
   /* ---- feeding: treat flies in, chomp ---- */
   async function chomp(pic){
+    stopCall();
     gen++;busy=true;const g=gen;const st=$('stage'),sr=st.getBoundingClientRect(),pr=petRect();
     const tr=el('span',{class:'flytreat'},pixImg(pic));st.append(tr);
     const tx=pr.left+pr.width/2-sr.left,ty=pr.top+pr.height*.45-sr.top;
@@ -3725,6 +3838,7 @@ const Life=(()=>{
   }
   /* ---- ball game ---- */
   async function ball(){
+    stopCall();
     if(stageOf(S.active)==='egg'){toast('Hatch your egg first!');return}
     if(S.resting){S.resting=false;save();renderHome()}
     gen++;busy=true;const g=gen;body().classList.remove(...ACTS);
@@ -3747,7 +3861,7 @@ const Life=(()=>{
       b.classList.add('pop');await wait(400);busy=false;mood()}
     b.remove();
   }
-  return {start:loop,sync,reset,mood,bindTouch,handleTap,chomp,ball,touch:()=>{lastTouch=Date.now()}};
+  return {start:loop,sync,reset,mood,bindTouch,handleTap,chomp,ball,stopCall,touch:()=>{lastTouch=Date.now()}};
 })();
 
 
