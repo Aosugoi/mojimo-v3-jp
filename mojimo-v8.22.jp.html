@@ -1868,7 +1868,7 @@ function meaning852(jp,gloss){
  const known=phraseLex852.get(phraseKey852(jp));if(known)return known;
  const correction=String(jp).match(/^「(.+)」ですか[？?]$/);
  const apology=String(jp).match(/^はい、「(.+)」。ごめんなさい。$/);
- if(correction||apology){const v=meaning852((correction||apology)[1]);if(v){const en=v.en.replace(/[.!?]+$/,''),id=v.id.replace(/[.!?]+$/,'');return correction?{en:'Did you mean “'+en+'”?'}:{en:'Yes, I meant “'+en+'.” Sorry!'}}}
+ if(correction||apology){const v=meaning852((correction||apology)[1]);if(v){const en=v.en.replace(/[.!?]+$/,'');return correction?{en:'Did you mean “'+en+'”?'}:{en:'Yes, I meant “'+en+'.” Sorry!'}}}
  if(gloss&&typeof gloss==='object'&&(gloss.en||gloss.id))return {en:gloss.en||gloss.id};
  return null;
 }
