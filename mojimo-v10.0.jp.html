@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mojimo Academy · 10.0.jp Test</title>
+<style>html,body{height:100%;margin:0;background:#193b38;color:#f6e7cc;font-family:Georgia,serif}body{display:grid;place-items:center}.loading{max-width:28rem;margin:1rem;padding:2rem;text-align:center;border:1px solid #b89a65;background:#24423d}h1{font-weight:normal;font-size:clamp(25px,5vw,44px);margin:0 0 1rem}p{font:16px/1.5 system-ui}a{color:#f3d4a2}button{background:#e9d8b7;color:#243d37;border:1px solid #bd9f64;padding:.65rem 1rem;border-radius:.3rem;font:16px system-ui;cursor:pointer}</style></head>
+<body><main class="loading"><h1>✿ Mojimo Academy</h1><p id="status" role="status">Preparing the 10.0 test…</p><button id="retry" hidden onclick="launch()">Retry</button><p><a href="mojimo-v8.22.jp.html">Return to 8.22 test</a></p></main>
+<script>
+async function launch(){
+ const status=document.getElementById('status'),retry=document.getElementById('retry');retry.hidden=true;status.textContent='Preparing the 10.0 test…';
+ try{
+ const response=await fetch('mojimo-v8.22.jp.html',{cache:'default'});if(!response.ok)throw Error('Base game unavailable');
+ let html=await response.text();
+ const tail=/render\(\);\s*opening821\.setReady\(\);(?=\s*<\/script>\s*<\/body>)/;
+ if(!tail.test(html))throw Error('Unexpected base version');
+ const css=['mojimo-alpha900.jp.css','mojimo-voice910.jp.css','mojimo-1000.jp.css'];
+ const scripts=['mojimo-alpha900.jp.js',...Array.from({length:6},(_,i)=>'mojimo-voicepack-'+i+'.jp.js'),'mojimo-voice910.jp.js','mojimo-1000-curriculum.jp.js','mojimo-1000.jp.js','hanae-read-10.jp.js'];
+ html=html.replaceAll('8.22.jp · Test prototype','10.0.jp · Test prototype').replaceAll('8.0–8.22.jp','8.0–10.0.jp').replaceAll('<small>8.22.jp</small>','<small>10.0.jp</small>').replace('</head>',css.map(x=>'<link rel="stylesheet" href="'+x+'">').join('')+'</head>').replace(tail,'<'+'/script>'+scripts.map(x=>'<script src="'+x+'"><'+'/script>').join('')+'<script>document.title="Mojimo Academy · 10.0.jp Test";render();opening821.setReady();');
+ document.open();document.write(html);document.close();
+ }catch(e){status.textContent='The game could not finish loading. Check your connection and retry.';retry.hidden=false;console.error(e)}
+}
+launch();
+</script></body></html>

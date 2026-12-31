@@ -1,0 +1,42 @@
+/* 9.0 Academy: parchment panels, brass details, hand-painted scene art */
+.alpha-head{margin-bottom:.8cqw;border-bottom:1px solid #b39769;padding-bottom:.65cqw}
+.alpha-head span{font:600 1.12cqw system-ui;color:#8a5844}
+.alpha-head h2{margin-top:.35cqw}
+.alpha-map-btn{font:600 2.45cqw Georgia,serif;color:#38594f;min-width:4cqw}
+.alpha-weather{position:absolute;left:0;top:100%;margin-top:.25cqw;border:1px solid #c2a775;background:#234139ed;color:#f4e4c8;padding:.24cqw .65cqw;font:600 1.02cqw system-ui;border-radius:.22cqw;pointer-events:none}
+.world900841{width:45%}
+.alpha-map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55cqw}
+.alpha-location{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;background:#f7ebd0;border:1px solid #a7895f;border-radius:.35cqw;padding:0;color:#3f3b2c;box-shadow:0 .15cqw .25cqw #64432d3a;cursor:pointer}
+.alpha-location img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.alpha-location b{padding:.48cqw .28cqw;font:600 1.13cqw/1.15 system-ui}
+.alpha-location:hover,.alpha-location:focus-visible{outline:2px solid #b07d54;outline-offset:1px}
+.alpha-spot-grid,.alpha-actions{display:flex;flex-wrap:wrap;gap:.6cqw;margin:.75cqw 0}
+.alpha-spot-grid button,.alpha-actions button{flex:1;padding:.65cqw .5cqw;min-height:3cqw;border:1px solid #a7895f;background:#e8d7ad;color:#34463b;border-radius:.3cqw;font:600 1.35cqw system-ui}
+.alpha-inspect{padding:.8cqw;background:#fff6dd99;border:1px solid #b69b70;border-radius:.35cqw}
+.alpha-inspect b{font-size:2cqw}.alpha-small{font-size:1.18cqw!important;line-height:1.4!important}
+.alpha-speech,.alpha-pet{display:flex;gap:1cqw;align-items:center;margin:.7cqw 0}
+.alpha-speech img{width:28%;max-height:11cqw;object-fit:contain;object-position:bottom}
+.alpha-speech strong{display:block;font-size:2cqw;line-height:1.4;color:#2d4f45}
+.alpha-speech small{display:block;margin-top:.3cqw}
+.alpha-pet-art{width:34%;height:11cqw;object-fit:contain;filter:drop-shadow(0 .3cqw .2cqw #73523f55);animation:alphaBreathe 3.8s ease-in-out infinite}
+.alpha-pet h2{margin-bottom:.5cqw}
+.alpha-pet-tip{border-left:3px solid #a99464;padding:.65cqw .8cqw!important;background:#e5d8bb;color:#4c4b36!important;border-radius:.2cqw}
+.alpha-pet-happy{border-left-color:#55806b}
+.alpha-birthday{display:block;height:11cqw;max-width:60%;object-fit:contain;margin:0 auto .7cqw}
+.alpha-settings{display:flex;flex-direction:column;gap:.45cqw;margin-top:.5cqw;border-top:1px solid #b79a70;padding-top:.5cqw}
+.alpha-weather-rain:after,.alpha-weather-snow:after,.alpha-season-autumn:after,.alpha-season-winter:after,.alpha-season-summer:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+.alpha-weather-rain:after{background:linear-gradient(#45627833,#355c7330)}
+.alpha-weather-snow:after,.alpha-season-winter:after{background:linear-gradient(#a8d4e22b,#e0edf23a)}
+.alpha-season-autumn:after{background:linear-gradient(#bc7b3422,#b86b362b)}
+.alpha-season-summer:after{background:linear-gradient(#f3d66d13,#efdf7915)}
+.alpha-precip{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.alpha-precip i{position:absolute;left:var(--px);top:-5%;height:4%;width:1px;background:#d8eff7aa;rotate:16deg;animation:alphaFall var(--dur) var(--delay) linear infinite}
+.alpha-weather-snow .alpha-precip i{width:.5cqw;height:.5cqw;border-radius:50%;background:#fff9;filter:blur(.08cqw);rotate:0deg;animation-duration:calc(var(--dur)*2)}
+@keyframes alphaFall{to{transform:translate(-4cqw,62cqw)}}
+@keyframes alphaBreathe{0%,100%{scale:1 1}50%{scale:1.007 1.018}}
+.motion-actor844.alpha-idle img{animation:alphaBreathe 4s ease-in-out infinite;transform-origin:center bottom}
+.motion-actor844.alpha-running img{animation-duration:.19s}
+.motion-actor844.alpha-idle .motion-shadow844{opacity:.85}
+@media (prefers-reduced-motion:reduce){.alpha-precip,.alpha-pet-art,.motion-actor844.alpha-idle img{animation:none!important}.alpha-precip{display:none}}
+.reduce820 .alpha-pet-art,.reduce820 .motion-actor844.alpha-idle img{animation:none!important}
+@media (orientation:portrait){.world900841{width:86%}.alpha-map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.alpha-location b,.alpha-small{font-size:2.8vw!important}.alpha-head span{font-size:2.5vw}.alpha-speech strong{font-size:4vw}.alpha-speech img,.alpha-pet-art,.alpha-birthday{height:20vw;max-height:20vw}.alpha-weather{font-size:2vw}.alpha-map-btn{font-size:4vw}.alpha-spot-grid button,.alpha-actions button{font-size:3vw;min-height:7vw}}
